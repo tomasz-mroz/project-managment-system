@@ -1,0 +1,22 @@
+<div [formGroup]="commentForm" fxLayout="column" fxLayoutGap="15px">
+
+  <mat-card>
+    <div fxLayout="column" fxLayoutGap="15px">
+      <div fxLayout="row" fxLayoutGap="15px">
+        <div fxFlex="100">
+          <mat-form-field fxFlex="80" >
+            <mat-label>Treść</mat-label>
+            <input matInput placeholder="Treść" formControlName="commentData" [required]="true">
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <div fxLayout="row" fxLayoutGap="15px">
+    <button (click)="sendForm()" [class.spinner]="processingRequest"
+            [disabled]="!commentForm.valid || processingRequest"
+            mat-stroked-button color="primary"><mat-icon>save</mat-icon> <span> Zapisz</span></button>
+    <button tabindex="-1"  (click)="cancel()" mat-stroked-button color="warn"><mat-icon>cancel</mat-icon> <span> Anuluj</span></button>
+  </div>
+</div>

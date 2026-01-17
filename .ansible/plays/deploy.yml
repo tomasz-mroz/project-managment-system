@@ -1,0 +1,77 @@
+- hosts: localhost
+  name: deploy app
+  gather_facts: no
+  tasks:
+    - name: Stop nginx
+      become: yes
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+
+    - name: Pause for 5 seconds
+      pause:
+        seconds: 5
+
+    - name: copy build
+      become: yes
+      synchronize:
+        src: "{{src}}"
+        dest: "{{dest}}"
+        delete: yes
+        rsync_opts:
+          - "--exclude=apps/"
+          - "--exclude=minio/"
+          - "--exclude=.git/"
+          - "--exclude=.env"
+
+    - name: Fix owner
+      become: yes
+      file:
+        path: "{{dest}}apps"
+        owner: www-data
+        group: www-data
+        recurse: yes
+
+    - name: Fix owner
+      become: yes
+      file:
+        path: "{{item}}"
+        owner: root
+        group: root
+        recurse: yes
+      with_items:
+        - "{{dest}}docker/"
+        - "{{dest}}minio/"
+
+    - name: Build PHP-FPM
+      become: yes
+      shell: "docker-compose -f {{dest}}docker-compose.yml -p asf build php-fpm-81"
+      register: containers
+
+    - name: Build async worker
+      become: yes
+      shell: "docker-compose -f {{dest}}docker-compose.yml -p asf build php-fpm-async-job-worker"
+      register: containers
+
+    - name: Run app
+      become: yes
+      shell: "docker-compose --env-file={{dest}}.env -f {{dest}}docker-compose.yml -p asf up -d --force-recreate --scale php-fpm-async-job-worker=1"
+      register: containers
+
+    - name: Run profiles
+      become: yes
+      shell: "docker-compose --env-file={{dest}}.env -f {{dest}}docker-compose.yml -p asf --profile {{item}} up -d --force-recreate"
+      register: profiles_run
+      with_items: "{{ profiles }}"
+
+    - name: Debug docker run
+      debug: var=containers.stdout_lines
+
+    - name: Debug docker profiles
+      debug: var=profiles
+
+    - name: Restart nginx
+      become: yes
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

@@ -1,0 +1,59 @@
+<app-breadcrumb  *ngIf="!post" [master]="'Dokumentacja'" [parentName]="'Dodaj'"></app-breadcrumb>
+<div class="documentation-add-container" fxLayout="column" fxLayoutGap="15px"  >
+  <div fxLayout="row" fxFlex="100" fxLayoutGap="15px">
+    <button  [class.spinner]="documentationAdd" [disabled]="documentationAdd"   (click)="sendForm(true)" mat-stroked-button color="accent"><mat-icon>publish</mat-icon> <span> Opublikuj</span></button>
+    <button  [class.spinner]="documentationAdd" [disabled]="documentationAdd"   (click)="sendForm(false)" mat-stroked-button color="primary"><mat-icon>save</mat-icon> <span> Zapisz jako szkic</span></button>
+    <button  [class.spinner]="documentationAdd" [disabled]="documentationAdd"   (click)="cancel()" mat-stroked-button color="warn"><mat-icon>cancel</mat-icon> <span> Anuluj</span></button>
+  </div>
+
+  <div fxLayout="row" fxLayoutGap="15px" fxFlex="100" fxLayout.lt-lg="column">
+    <div fxLayout="column" fxFlex="60" fxFlex.lt-md="100" fxLayoutGap="15px">
+        <mat-card>
+          <div fxLayout="row">
+            <h3> Treść </h3>
+          </div>
+
+          <div fxLayout="row" fxLayoutGap="15px">
+
+            <div fxFlex="100">
+              <mat-form-field fxFlex="100">
+                <mat-label>Nazwa</mat-label>
+
+                <input [required]="true"
+                       [formControl]="documentationNameControl"
+                       appCapitalizeFirst matInput placeholder="Nazwa postu"  >
+                <mat-error *ngIf="documentationForm.get('documentationName').hasError('required')">To pole jest wymagane</mat-error>
+
+
+              </mat-form-field>
+            </div>
+
+          </div>
+
+          <div fxLayout="column" fxLayoutGap="15px">
+            <div>
+              <div>
+                <span>Znaki: {{ shortContentControl.value?.length || 0 }}/500</span>
+              </div>
+              <div *ngIf="shortContentControl.hasError('maxlength')">
+                <span style="color: red;">Przekroczono limit znaków!</span>
+              </div>
+            </div>
+            <angular-editor fxFlex="100" [config]="editorConfig" [formControl]="shortContentControl" [required]="false" (paste)="onPaste($event, true)" ></angular-editor>
+
+          </div>
+          <div fxLayout="row"  fxLayoutAlign="center">
+
+            <app-file-drag-and-drop fxFlex="100" [maxSize]="1050000" [multiple]="false"  acceptMime="*/*"  [fileControl]="fileShortControl"></app-file-drag-and-drop>
+          </div>
+        </mat-card>
+    </div>
+
+
+  <div fxLayout="row" fxFlex="100" fxLayoutGap="15px">
+    <button [class.spinner]="documentationAdd" [disabled]="documentationAdd"  (click)="sendForm(true)" mat-stroked-button color="accent"><mat-icon>publish</mat-icon> <span> Opublikuj</span></button>
+    <button [class.spinner]="documentationAdd" [disabled]="documentationAdd"  (click)="sendForm(false)" mat-stroked-button color="primary"><mat-icon>save</mat-icon> <span> Zapisz jako szkic</span></button>
+    <button [class.spinner]="documentationAdd" [disabled]="documentationAdd" (click)="cancel()" mat-stroked-button color="warn"><mat-icon>cancel</mat-icon> <span> Anuluj</span></button>
+  </div>
+</div>
+</div>

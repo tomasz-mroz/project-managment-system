@@ -1,0 +1,86 @@
+# config/services.yaml
+parameters:
+    # Konfiguracja mailera
+    mailer_dsn: '%env(MAILER_DSN)%'
+    mailer_default_sender: '%env(MAILER_DEFAULT_SENDER)%'
+    mailer_default_sender_name: '%env(MAILER_DEFAULT_SENDER_NAME)%'
+    emailProjects: '%env(EMAIL_PROJECTS)%'
+    
+    # Konfiguracja raportów
+    report_tmp_dir: '%kernel.project_dir%/var/tmp'
+    report_batch_size: 100
+    
+    # Redis
+    redis_url: '%env(REDIS_URL)%'
+    
+    # Konfiguracje aplikacji
+    config_dir: '%kernel.project_dir%/config'
+    bin_dir: '%kernel.project_dir%/bin'
+    email_security: '%env(EMAIL_SECURITY)%'
+
+services:
+    # Konfiguracja zmiennych globalnych
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $redisUrl: '%redis_url%'
+            $configDir: '%config_dir%'
+            $binDir: '%bin_dir%'
+            $defaultSender: '%mailer_default_sender%'
+            $emailSecurity: '%email_security%'
+            $defaultSenderName: '%mailer_default_sender_name%'
+            $ssoUrl: '%sso_url%'
+            $tmpDir: '%report_tmp_dir%'
+            $batchSize: '%report_batch_size%'
+            $emptyFileOnError: '%env(bool:EMPTY_FILE_ON_ERROR)%'
+            $emptyPDF: '%kernel.project_dir%/public/static/doc/emptyPdf.pdf'
+            $smslabsSendSms: '%env(SMSLABS_API_SEND_SMS)%'
+            $smslabsAppKey: '%env(SMSLABS_API_APP_KEY)%'
+            $smslabsAppSecret: '%env(SMSLABS_API_APP_SECRET)%'
+            $emailLabsAppKey: '%env(EmailLabsAppKey)%'
+            $emailLabsSecretKey: '%env(EmailLabsSecretKey)%'
+            $emailLabsApi: '%env(EmailLabsApi)%'
+
+    # 1. ControllerHelper jako jawny serwis
+    App\Application\Common\ControllerHelper:
+        autowire: true
+
+    # 2. ALIAS dla MessageBus
+    Symfony\Component\Messenger\MessageBusInterface: '@messenger.default_bus'
+
+    # 3. Binding interfejsu do implementacji
+    App\Domain\Repository\UserRepositoryInterface: '@App\Repository\UsersRepository'
+    App\Domain\Repository\ProjectRepositoryInterface: '@App\Repository\ProjectRepository'
+
+    # 4. Kontrolery
+    App\Application\Controller\:
+        resource: '../src/Application/Controller/'
+        tags: ['controller.service_arguments']
+
+    # 5. Komendy CLI
+    App\Application\Cli\:
+        resource: '../src/Application/Cli/'
+        tags: ['console.command']
+        bind:
+            $tmpDir: '%report_tmp_dir%'
+            $batchSize: '%report_batch_size%'
+
+    # 6. Reszta aplikacji
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Domain/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Application/Controller/'
+            - '../src/Application/Cli/'
+
+    # 7. Konkretne komendy z dodatkowymi bindingami
+    App\Application\Cli\SendProjectsReportToCreators:
+        arguments:
+            $tmpDir: '%report_tmp_dir%'
+            $batchSize: '%report_batch_size%'
+        tags: ['console.command']
+
+    App\Application\Cli\TestMail:
+        tags: ['console.command']

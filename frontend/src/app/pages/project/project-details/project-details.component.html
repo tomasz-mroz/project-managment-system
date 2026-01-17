@@ -1,0 +1,34 @@
+<app-breadcrumb [master]="'Struktura sieci'" [parentName]="'Projekty'" [name]="'Szczegóły'"></app-breadcrumb>
+<mat-tab-group (selectedTabChange)="onTabChange($event)">
+
+  <mat-tab label="Dane">
+    <app-project-details-view *ngIf="!modify" [project]="project" (modifyClicked)="modify = true"></app-project-details-view>
+    <app-project-add *ngIf="modify" [project]="project" (closeModification)="modify = false; loadProject()"></app-project-add>
+  </mat-tab>
+
+    <mat-tab label="Zadania"  *ngIf="(userPermissions | async).tasks.read">
+    <ng-template matTabContent>
+      <button [disabled]="!(userPermissions | async).tasks.read" mat-stroked-button color="primary" class="add-button" (click)="addTask()"><mat-icon>add</mat-icon> Dodaj zadanie</button>
+      <app-tasks-list [tasks]="tasks" (changed)="loadTasks()"></app-tasks-list>
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Uczestnicy"  >
+    <ng-template matTabContent>
+      <button [disabled]="!(userPermissions | async).users.read"
+      <app-users-list [users]="users" (loadUsers)="loadUsers()"></app-users-list>
+    </ng-template>
+  </mat-tab>
+
+    <mat-tab label="Dokumentacja"  >
+    <ng-template matTabContent>
+      <app-documentation-list [documentation]="documentation" (loadDocumentation)="loadDocumentation()"></app-documentation-list>
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Historia zmian">
+    <ng-template matTabContent>
+      <app-log-list [project]="project"></app-log-list>
+    </ng-template>
+  </mat-tab>
+</mat-tab-group>

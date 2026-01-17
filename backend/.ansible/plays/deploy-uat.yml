@@ -1,0 +1,68 @@
+- hosts: localhost
+  name: deploy app
+  gather_facts: no
+  tasks:
+    - name: Stop nginx
+      become: yes
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+
+    - name: Pause for 5 seconds
+      pause:
+        seconds: 5
+
+    - name: Copy build
+      become: yes
+      synchronize:
+        src: "{{src}}"
+        dest: "{{dest}}"
+        delete: yes
+        rsync_opts:
+          - "--exclude=.env.local"
+          - "--exclude=.git/"
+          - "--exclude=var/log/"
+
+    - name: Fix owner
+      become: yes
+      file:
+        path: "{{dest}}"
+        owner: www-data
+        group: www-data
+        recurse: yes
+
+    - name: Ensure log and cache dir exists
+      file:
+        path: "{{item}}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: 0777
+        recurse: yes
+      become: yes
+      with_items:
+        - "{{dest}}var/cache/"
+        - "{{dest}}var/log/"
+        - "{{dest}}tmp/"
+
+    - name: Run migrations
+      become: yes
+      shell: docker exec -u www-data:www-data php-fpm-81 /backend/bin/console d:m:m -n
+      register: migrations
+
+    - name: Debug migrations
+      debug: var=migrations.stdout_lines
+
+    - name: Reload default data
+      become: yes
+      shell: docker exec -u www-data:www-data php-fpm-81 /backend/bin/console app:reload_default_data
+
+    - name: Cache warmup
+      become: yes
+      shell: docker exec -u www-data:www-data php-fpm-81 /backend/bin/console c:w
+
+    - name: Restart nginx
+      become: yes
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

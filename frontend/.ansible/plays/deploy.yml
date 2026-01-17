@@ -1,0 +1,25 @@
+- hosts: localhost
+  name: deploy app
+  gather_facts: no
+  tasks:
+    - name: copy build (rsync)
+      become: yes
+      synchronize:
+        src: "{{src}}"
+        dest: "{{dest}}"
+        delete: yes
+        recursive: yes
+        rsync_opts:
+          - "--chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r"
+          - "--omit-dir-times"
+          - "--no-perms"
+          - "--no-owner"
+          - "--no-group"
+
+    - name: Fix owner
+      become: yes
+      file:
+        path: "{{dest}}"
+        owner: www-data
+        group: www-data
+        recurse: yes

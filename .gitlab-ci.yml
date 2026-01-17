@@ -1,0 +1,21 @@
+stages:
+  - uat
+  - prod
+
+deploy-test-1:
+  stage: uat
+  script:
+    - ansible-playbook ./.ansible/plays/deploy.yml 
+      --extra-vars "src=$CI_PROJECT_DIR/ dest=/var/www/docker/ profiles=['db','cache']"
+  tags:
+    - test-1
+  when: manual
+
+deploy-prod:
+  stage: prod
+  script:
+    - ansible-playbook ./.ansible/plays/deploy.yml
+      --extra-vars "src=$CI_PROJECT_DIR/ dest=/var/www/docker/ profiles=['cache']"
+  tags:
+    - prod
+  when: manual

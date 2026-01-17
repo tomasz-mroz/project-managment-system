@@ -1,0 +1,135 @@
+@import '~@angular/material/theming';
+@import './app/shared/directive/multi-line-option';
+// Plus imports for other components in your app.
+$blue-asf: (
+  50: #eaf0fb,
+  100: #d5e2f6,
+  200: #abc4ed,
+  300: #81a7e4,
+  400: #578adb,
+  500: #0f2446,
+  600: #0f2446,
+  700: #0f2446,
+  800: #0f2446,
+  900: #0f2446,
+  A100: #0f2446,
+  A200: #0f2446,
+  A400: #0f2446,
+  A700: #0f2446,
+  contrast: (
+    50: $dark-primary-text,
+    100: $dark-primary-text,
+    200: $dark-primary-text,
+    300: $light-primary-text,
+    400: $light-primary-text,
+    500: $light-primary-text,
+    600: $light-primary-text,
+    700: $light-primary-text,
+    800: $light-primary-text,
+    900: $light-primary-text,
+    A100: $dark-primary-text,
+    A200: $light-primary-text,
+    A400: $light-primary-text,
+    A700: $light-primary-text,
+  )
+);
+
+$asf-orange: (
+  50: #eaf0fb,
+  100: #fdeee8,
+  200: #fbded0,
+  300: #f6bca2,
+  400: #f29b73,
+  500: #EC6A30,
+  600: #EC6A30,
+  700: #EC6A30,
+  800: #EC6A30,
+  900: #EC6A30,
+  A100: #EC6A30,
+  A200: #EC6A30,
+  A400: #EC6A30,
+  A700: #EC6A30,
+  contrast: (
+    50: $dark-primary-text,
+    100: $dark-primary-text,
+    200: $dark-primary-text,
+    300: $light-primary-text,
+    400: $light-primary-text,
+    500: $light-primary-text,
+    600: $light-primary-text,
+    700: $light-primary-text,
+    800: $light-primary-text,
+    900: $light-primary-text,
+    A100: $dark-primary-text,
+    A200: $light-primary-text,
+    A400: $light-primary-text,
+    A700: $light-primary-text,
+  )
+);
+
+$asf-red: (
+  50: #eaf0fb,
+  100: #ffe5e5,
+  200: #ffcccc,
+  300: #ff9999,
+  400: #ff6666,
+  500: #db0000,
+  600: #db0000,
+  700: #db0000,
+  800: #db0000,
+  900: #db0000,
+  A100: #db0000,
+  A200: #db0000,
+  A400: #db0000,
+  A700: #db0000,
+  contrast: (
+    50: $dark-primary-text,
+    100: $dark-primary-text,
+    200: $dark-primary-text,
+    300: $light-primary-text,
+    400: $light-primary-text,
+    500: $light-primary-text,
+    600: $light-primary-text,
+    700: $light-primary-text,
+    800: $light-primary-text,
+    900: $light-primary-text,
+    A100: $dark-primary-text,
+    A200: $light-primary-text,
+    A400: $light-primary-text,
+    A700: $light-primary-text,
+  )
+);
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat-core();
+
+// Define the palettes for your theme using the Material Design palettes available in palette.scss
+// (imported above). For each palette, you can optionally specify a default, lighter, and darker
+// hue. Available color palettes: https://material.io/design/color/
+$asf-primary: mat-palette($blue-asf);
+$asf-accent:  mat-palette($asf-orange, A200, A100, A400);
+
+// The warn palette is optional (defaults to red).
+$asf-warn:    mat-palette($asf-red);
+$asf-disable:    mat-palette($blue-asf, A200, A100, A400);
+
+// Create the theme object. A theme consists of configurations for individual
+// theming systems such as `color` or `typography`.
+$candy-app-theme: mat-light-theme((
+  color: (
+    primary: $asf-primary,
+    accent: $asf-accent,
+    warn: $asf-warn,
+    disable: $asf-disable,
+  )
+));
+
+// Include theme styles for core and each component used in your app.
+// Alternatively, you can import and @include the theme mixins for each component
+// that you are using.
+@include angular-material-theme($candy-app-theme);
+
+$config: mat-typography-config();
+@include multi-line-option-typography($config);
+@include multi-line-option-theme($candy-app-theme);

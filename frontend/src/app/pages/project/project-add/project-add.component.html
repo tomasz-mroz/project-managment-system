@@ -1,0 +1,120 @@
+<div class="project-add">
+  <!-- Nagłówek z przyciskami akcji -->
+  <div class="actions-header">
+    <button mat-stroked-button color="primary" (click)="save()" [disabled]="!projectForm.valid || processingRequest">
+      <mat-icon>save</mat-icon>
+      <span>Zapisz</span>
+    </button>
+
+    <button mat-stroked-button color="warn" (click)="cancel()">
+      <mat-icon>cancel</mat-icon>
+      <span>Anuluj</span>
+    </button>
+  </div>
+
+  <div class="form-container" [formGroup]="projectForm">
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>Dane projektu</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="form-row">
+          <!-- Nazwa projektu -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Nazwa projektu *</mat-label>
+            <input matInput formControlName="name" placeholder="Wprowadź nazwę projektu" maxlength="100">
+
+          </mat-form-field>
+
+        </div>
+
+        <!-- Daty -->
+        <div class="form-row">
+          <!-- Data rozpoczęcia -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Data rozpoczęcia *</mat-label>
+            <input matInput type="date" formControlName="startDate">
+          </mat-form-field>
+
+          <!-- Data zakończenia -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Data zakończenia</mat-label>
+            <input matInput type="date" formControlName="endDate">
+          </mat-form-field>
+        </div>
+
+        <!-- Status i priorytet -->
+        <div class="form-row">
+          <!-- Status -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Status *</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="active">Aktywny</mat-option>
+              <mat-option value="inactive">Nieaktywny</mat-option>
+              <mat-option value="completed">Zakończony</mat-option>
+              <mat-option value="on_hold">Wstrzymany</mat-option>
+            </mat-select>
+
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Priorytet *</mat-label>
+            <mat-select formControlName="priority">
+              <mat-option value="low">Niski</mat-option>
+              <mat-option value="medium">Średni</mat-option>
+              <mat-option value="high">Wysoki</mat-option>
+              <mat-option value="critical">Krytyczny</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Opis -->
+        <div class="form-row full-width">
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Opis projektu</mat-label>
+            <textarea matInput formControlName="description"
+                      placeholder="Wprowadź opis projektu..."
+                      rows="4" maxlength="500"></textarea>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Karta z dodatkowymi opcjami -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>Dodatkowe opcje</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="options-row">
+
+          <mat-slide-toggle color="primary" formControlName="public">
+            Projekt publiczny
+          </mat-slide-toggle>
+
+          <mat-slide-toggle color="primary" formControlName="archived">
+            Archiwizuj po zakończeniu
+          </mat-slide-toggle>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Przyciski na dole formularza -->
+  <div class="actions-footer">
+    <button mat-stroked-button color="primary" (click)="save()"
+            [disabled]="!projectForm.valid || processingRequest"
+            [class.spinner]="processingRequest">
+      <mat-icon>save</mat-icon>
+      <span>Zapisz projekt</span>
+    </button>
+
+
+    <button mat-stroked-button color="warn" (click)="cancel()">
+      <mat-icon>cancel</mat-icon>
+      <span>Anuluj</span>
+    </button>
+  </div>
+</div>

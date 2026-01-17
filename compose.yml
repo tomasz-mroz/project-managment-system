@@ -1,0 +1,178 @@
+services:
+  # -----------------------------
+  # MySQL Database
+  # -----------------------------
+  mysql:
+    image: mysql:8.0                 # Obraz Docker z MySQL w wersji 8.0
+    container_name: mysql-db          # Jawna nazwa kontenera (ułatwia debugowanie)
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}        # Nazwa bazy danych (z pliku .env)
+      MYSQL_USER: ${MYSQL_USER}                # Użytkownik aplikacyjny (np. backend Symfony)
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}        # Hasło użytkownika aplikacyjnego
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Hasło administratora (root) bazy
+
+    volumes:
+      - mysql_data:/var/lib/mysql     # Volume na dane MySQL - Zapewnia trwałość danych po restarcie kontenera
+                                      # Dzięki czemu nie znikną po restarcie ani redeployu kontenera
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+        # Sprawdza, czy MySQL odpowiada na połączenia
+        # Kontener uznany za "healthy", gdy baza jest gotowa
+
+      interval: 10s                   # Jak często wykonywany jest healthcheck
+      timeout: 5s                     # Maksymalny czas oczekiwania na odpowiedź
+      retries: 5                      # Liczba prób przed oznaczeniem kontenera jako "unhealthy"
+
+    networks:
+      - app-network                   # Wspólna sieć Dockera dla wszystkich usług
+
+
+  # -----------------------------
+  # Frontend - Angular (dev)
+  # -----------------------------
+  angular:
+    image: node:18-alpine             # Lekki obraz Node.js (Alpine Linux)
+    container_name: angular-app       # Jawna nazwa kontenera Angulara
+
+    working_dir: /app                 # Katalog roboczy wewnątrz kontenera
+
+    ports:
+      - "4200:4200"                   # Wystawienie Angular Dev Server na localhost:4200
+
+    volumes:
+      - ./frontend:/app               # Montowanie kodu źródłowego Angulara
+      - /app/node_modules             # Oddzielny volume na node_modules (wydajność)
+
+    environment:
+      - NODE_ENV=development          # Tryb developeski
+      - CHOKIDAR_USEPOLLING=true      # Wymuszenie pollingu (watcher plików w Dockerze)
+
+    command: >
+      sh -c "npm install &&
+             npx ng serve --host 0.0.0.0 --port 4200 --poll 1000 --disable-host-check"
+      # Instalacja zależności i uruchomienie Angular Dev Server
+      # --host 0.0.0.0 umożliwia dostęp z zewnątrz kontenera
+
+    networks:
+      - app-network                   # Ta sama sieć co backend i nginx
+
+
+  # -----------------------------
+  # Symfony - PHP-FPM
+  # -----------------------------
+  symfony:
+    build: ./backend                  # Budowanie obrazu z Dockerfile w katalogu backend
+    container_name: symfony-app       # Jawna nazwa kontenera Symfony
+    working_dir: /app                 # Katalog roboczy aplikacji
+
+    environment:
+      APP_ENV: prod                   # Tryb produkcyjny Symfony
+      DATABASE_URL: ${DATABASE_URL}   # String połączenia z MySQL (z .env)
+
+    depends_on:
+      mysql:
+        condition: service_healthy    # Symfony startuje dopiero, gdy MySQL jest gotowe
+
+    networks:
+      - app-network                   # Wspólna sieć z nginx i innymi usługami
+
+
+  # -----------------------------
+  # Nginx - reverse proxy
+  # -----------------------------
+  nginx:
+    image: nginx:alpine               # Lekki obraz Nginx (Alpine)
+    container_name: nginx-proxy       # Kontener reverse proxy
+
+    ports:
+      - "80:80"                       # Wystawienie aplikacji na porcie 80
+
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+        # Konfiguracja virtual hostów Nginx
+
+      - ./frontend/dist:/usr/share/nginx/html/frontend
+        # Statyczne pliki zbudowanego Angulara
+
+      - ./backend/public:/app/public
+        # Publiczny katalog Symfony (index.php, assets)
+
+    depends_on:
+      - angular                       # Nginx uruchamia się po frontendzie
+      - symfony                       # i backendzie
+
+    networks:
+      - app-network                   # Wspólna sieć Dockera
+
+
+  # -----------------------------
+  # RabbitMQ - Broker wiadomości
+  # -----------------------------
+  rabbitmq:
+    image: rabbitmq:3-management      # RabbitMQ z panelem administracyjnym
+    ports:
+      - "15672:15672"                 # Panel webowy RabbitMQ (http://localhost:15672)
+
+    volumes:
+      - ./rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config
+        # Główna konfiguracja RabbitMQ
+
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json
+        # Predefiniowane kolejki, exchange, użytkownicy
+
+
+  # -----------------------------
+  # Async Job Handler
+  # Worker do zadań asynchronicznych (RabbitMQ consumer)
+  # -----------------------------
+  php-fpm-async-job-worker:
+    build: ./backend                  # Ten sam obraz co Symfony (PHP-FPM)
+    working_dir: /app                 # Katalog roboczy aplikacji
+
+    depends_on:
+      - rabbitmq                      # Worker uruchamia się po RabbitMQ
+
+    restart: always                   # Automatyczny restart w razie błędu
+
+    command: "sh /rabbitmq/script.sh"
+      # Skrypt uruchamiający konsumenta RabbitMQ (CLI worker)
+
+    volumes:
+      - ./php-fpm-81/xlswriter.so:/usr/lib/php/8.1/xlswriter.so
+        # Rozszerzenie PHP (xlswriter)
+
+      - ./apps:/apps
+        # Dodatkowe aplikacje / skrypty
+
+      - ./php-fpm-81/php-ini-overrides.ini:/etc/php/8.1/fpm/conf.d/99-overrides.ini
+      - ./php-fpm-81/php-ini-overrides.ini:/etc/php/8.1/cli/conf.d/99-overrides.ini
+        # Nadpisanie konfiguracji PHP (FPM i CLI)
+
+      - ./php-fpm-81/z-overrides.conf:/etc/php/8.1/fpm/pool.d/z-overrides.conf
+        # Konfiguracja poola PHP-FPM
+
+      - ./rabbitmq/rabbitmq-cli-consumer:/rabbitmq/rabbitmq-cli-consumer
+        # Binarka / skrypt konsumenta RabbitMQ
+
+      - ./rabbitmq/cli.conf:/rabbitmq/cli.conf
+        # Konfiguracja klienta RabbitMQ
+
+      - ./rabbitmq/async-job-worker.sh:/rabbitmq/script.sh
+        # Skrypt startowy workera
+
+
+# -----------------------------
+# Sieci Dockera
+# -----------------------------
+networks:
+  app-network:
+    driver: bridge                    # Domyślna sieć typu bridge
+
+
+# -----------------------------
+# Volumes Dockera
+# -----------------------------
+volumes:
+  mysql_data:                         # Volume na trwałe dane MySQL

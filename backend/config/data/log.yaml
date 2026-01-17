@@ -1,0 +1,10 @@
+objects:
+  - name: project
+    fields:
+      - path: status.name
+        displayName: Status
+        type: string
+
+      - path: members
+        displayName: Zmiana zespołu
+        type: string

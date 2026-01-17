@@ -1,0 +1,16 @@
+<div class="confirm-dialog">
+  <h3>{{text}}</h3>
+  
+  <div *ngIf="body" class="confirm-dialog-body">
+    <p>{{body}}</p>
+  </div>
+
+  <div class="confirm-dialog-actions">
+    <button (click)="confirm()" mat-raised-button color="warn">
+      <span>Tak</span>
+    </button>
+    <button (click)="decline()" mat-raised-button color="primary" class="confirm-dialog-decline-button">
+      <span>Nie</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+dictionary:
+  project_status:
+    - key: collecting_requirements
+      name: Zbieranie wymagań
+    - key: during_development
+      name: W trakcie
+    - key: new
+      name: Nowy
+      color: neutral
+      name360: W trakcie
+      color360: during
+    - key: active
+      name: Aktywny
+      color: positive
+      name360: Aktywny
+      color360: positive
+    - key: inactive
+      name: Nieaktywny
+      color: negative
+      name360: Nieaktywna
+      color360: negative
+
+  user_roles:
+    - key: ROLE_USER
+      name: Użytkownik
+    - key: ROLE_ADMIN
+      name: Admin

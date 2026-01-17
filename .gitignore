@@ -1,0 +1,5 @@
+/apps/
+/.idea/
+.env
+.DS_Store
+docker/.idea/

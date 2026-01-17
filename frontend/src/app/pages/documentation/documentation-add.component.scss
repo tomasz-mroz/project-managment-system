@@ -1,0 +1,13 @@
+.documentation-add-container {
+  padding: 15px;
+
+  textarea{
+    border: 2px solid rgba(119, 112, 112, 0.40);
+    border-radius: 5px;
+  }
+  .cdk-drag-placeholder {
+    background: rgba(0, 0, 0, 0.1);
+    border: dashed 2px rgba(0, 0, 0, 0.2);
+    min-height: 80px;
+  }
+}

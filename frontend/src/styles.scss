@@ -1,0 +1,379 @@
+/* You can add global styles to this file, and also import other style files */
+@font-face {
+  font-family: default;
+  src: url(assets/font.ttf);
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Roboto, Noto Sans, sans-serif;
+}
+
+@import '~@angular/material/theming';
+
+// Define a custom typography config that overrides the font-family as well as the
+// `headlines` and `body-1` levels.
+$custom-typography: mat-typography-config(
+  $font-family: Roboto
+);
+
+// Override typography CSS classes (e.g., mat-h1, mat-display-1, mat-typography, etc.).
+@include mat-base-typography($custom-typography);
+
+// Override typography for a specific Angular Material components.
+@include mat-checkbox-typography($custom-typography);
+
+// Override typography for all Angular Material, including mat-base-typography and all components.
+@include angular-material-typography($custom-typography);
+
+// Override the typography in the core CSS.
+@include mat-core($custom-typography);
+
+.mat-header-cell, th {
+  color: #EC6A30;
+}
+
+.mat-input-element {
+  border-bottom-color: #EC6A30 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #EC6A30 !important;
+  font-weight: normal;
+}
+
+.small-margin-header {
+  margin-bottom: 5px;
+}
+
+@keyframes spinner {
+  to {transform: rotate(360deg);}
+}
+
+.spinner:before {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  margin-left: -10px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  border-top-color: #000000;
+  animation: spinner .8s linear infinite;
+}
+
+.mat-cell {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.default-link-label {
+  color: rgba(0, 0, 0, 0.54);
+  font-size: 13px;
+  display: block;
+  padding-bottom: 5px;
+}
+
+a.default-link {
+  color: #EC6A30 !important;
+  font-weight: normal;
+  text-decoration: none;
+  &.color-primary {
+    color: #0b1830 !important;
+  }
+}
+
+a.default-link:hover {
+  text-decoration: underline;
+}
+
+.default-link-container {
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+}
+
+.report-button {
+  background-color: #217245;
+  color: white;
+}
+
+.green-mat-chip {
+  background-color: #217245 !important;
+}
+
+.app-sidenav .mat-drawer-inner-container {
+  overflow-x: hidden;
+}
+
+$neutral: #326acf;
+$positive: #56a929;
+$negative: #d23b3b;
+$warning: #ffbf00;
+$textColor: #f6f6f6;
+$grayColor: #bdbdbd;
+
+.input-color-neutral,
+.input-color-positive,
+.input-color-negative,
+.input-color-warning{
+  border-radius: 7px 7px 7px 7px;
+
+  * {
+    color: $textColor !important;
+  }
+}
+
+.input-color-neutral {
+  background-color: $neutral;
+}
+
+.input-color-positive {
+  background-color: $positive;
+}
+
+.input-color-negative {
+  background-color: $negative;
+}
+
+.input-color-warning {
+  background-color: $warning;
+}
+
+.select-color-neutral,
+.select-color-positive,
+.select-color-negative,
+.select-color-warning {
+  border-radius: 7px 7px 7px 7px;
+
+  * {
+    color: $textColor !important;
+  }
+}
+
+.select-color-neutral {
+  background-color: $neutral;
+}
+
+.select-color-positive {
+  background-color: $positive;
+}
+
+.select-color-negative {
+  background-color: $negative;
+}
+
+.select-color-warning {
+  background-color: $warning;
+}
+
+.neutral-button, .positive-button, .negative-button, .warning-button, .disabled-button  {
+  color: $textColor;
+  width: 150px;
+  line-height: 20px !important;
+  white-space: pre-wrap !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+.disabled-button{
+  color: $grayColor;
+}
+
+.neutral-button {
+  background-color: $neutral;
+}
+
+.positive-button {
+  background-color: $positive;
+}
+
+.negative-button {
+  background-color: $negative;
+}
+
+.warning-button {
+  background-color: $warning;
+}
+
+.positive-icon {
+  color: $positive;
+}
+
+.negative-icon {
+  color: $negative;
+}
+
+.mat-input-element:disabled {
+  color: rgba(0, 0, 0, 1);
+}
+
+.mat-select-disabled .mat-select-value {
+  color: rgba(0, 0, 0, 1);
+}
+
+.slide-padding {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+img.avatar {
+  height: 70px;
+  width: 70px;
+}
+
+img.small-avatar {
+  height: 30px;
+  width: 30px;
+}
+
+.circular-image {
+  border-radius: 50%;
+  border-width: 0;
+  overflow: hidden;
+  display:inline-block;
+  vertical-align:middle;
+}
+
+.not-allowed {
+  cursor: not-allowed;
+}
+
+.full-height-dialog .mat-dialog-container {
+  max-height: 100% !important;
+}
+
+.mat-cell, .mat-header-cell {
+  padding: 8px 4px 8px 4px !important;
+}
+
+.center-cell {
+  text-align: center !important;
+}
+
+.break-line-tooltip {
+  white-space: pre-line;
+}
+
+.ngx-timepicker {
+  position: relative;
+  top: 8px;
+}
+
+.extra-letter-spacing {
+  letter-spacing: 1px;
+}
+
+.control-inline-with-detail {
+  position: relative;
+  top: 20px;
+}
+
+.ofwcadropdown.mat-menu-panel {
+    max-width: initial !important;
+  }
+
+.cursor-pointer{
+  cursor: pointer;
+}
+.text-gray {
+  color: #777;
+}
+
+.text-sm {
+  font-size: 12px;
+}
+.text-md {
+  font-size: 14px;
+}
+
+.mb-4 {
+  margin-bottom: 4px;
+}
+
+.mt-15 {
+  margin-top: 15px;
+}
+
+.mx-15 {
+ margin-left: 15px;
+  margin-right: 15px;
+}
+.pt-30{
+  padding-top: 30px;
+}
+.pb-15{
+  padding-bottom: 15px;
+}
+.pt-12{
+  padding-top: 12px;
+}
+.pb-30{
+  padding-bottom: 30px;
+}
+.py-15 {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+p-0 {
+  padding: 0 !important;
+  .mat-form-field-flex {
+    padding: 0 !important;
+  }
+}
+
+.realative{
+  position: relative !important;
+}
+
+
+
+.mat-chip.chip-yellow {
+  background-color: #ffbf00 !important;
+  color: rgba(0, 0, 0, 0.87) !important;
+}
+.mat-chip.chip-pzu{
+  background-color: rgba(22, 37, 142, 0.87) !important;
+  color: white !important;
+}
+.mat-chip.chip-update-package{
+  background-color: rgb(142, 22, 22) !important;
+  color: white !important;
+}
+.mat-chip.chip-profit {
+  background-color: #2357b1 !important;
+  color: rgba(255, 255, 255, 1) !important;
+}
+.mat-chip.chip-additional-settlement {
+  background-color: #23b197 !important;
+  color: rgba(255, 255, 255, 1) !important;
+}
+
+.timepicker-overlay {
+  z-index: 1000 !important;
+}
+.timepicker-backdrop-overlay {
+  z-index: 1000 !important;
+}
+
+
+.app-detail-bool{
+  .detail-container {
+    .detail-wrapper {
+      padding-bottom: 18px !important;
+    }
+  }
+}
+
+.app-detail-slide-toggle{
+  .detail-container {
+    height: auto !important;
+    .detail-wrapper {
+      padding-top: 0 !important;
+      padding-bottom: 15px !important;
+      //padding-bottom: 18px !important;
+    }
+  }
+}

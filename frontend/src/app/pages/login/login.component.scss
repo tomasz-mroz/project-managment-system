@@ -1,0 +1,98 @@
+@use '@angular/material' as mat;
+
+body {
+  background: #456;
+  font-family: 'Open Sans', sans-serif;
+  margin: 0;
+  min-height: 100vh; /* ważne - pełna wysokość okna */
+}
+
+.auth-container {
+  width: 400px;
+  margin: auto; /* to wyśrodkuje poziomo */
+  font-size: 16px;
+
+  /* Nowe style do wyśrodkowania pionowego */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.auth-header {
+  background: #28d;
+  padding: 20px;
+  font-size: 1.4em;
+  font-weight: normal;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.auth-container-form {
+  background: #ebebeb;
+  padding: 24px;
+  border-radius: 0 0 4px 4px;
+}
+
+.form-field {
+  margin-bottom: 16px;
+}
+
+.error-field {
+  margin-bottom: 16px;
+  text-align: center;
+  color: #ff0000; /* Czerwony kolor */
+}
+
+.full-width {
+  width: 100%;
+}
+
+.actions {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.actions button {
+  width: 100%;
+  padding: 8px 16px;
+  font-size: 1.1em;
+}
+
+.toggle-mode {
+  text-align: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ccc;
+}
+
+.toggle-mode p {
+  margin: 0;
+  color: #666;
+}
+
+.toggle-mode a {
+  color: #28d;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    color: #17c;
+  }
+}
+
+// Angular Material customizations
+::ng-deep {
+  .mat-form-field-outline {
+    background-color: white;
+    border-radius: 4px;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-outline-thick {
+    color: #28d;
+  }
+}
